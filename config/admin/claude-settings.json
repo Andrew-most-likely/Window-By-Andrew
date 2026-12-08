@@ -1,0 +1,11 @@
+{
+  "enableArtifact": false,
+  "workflowKeywordTriggerEnabled": false,
+  "feedbackDrafts": "off",
+  "spinnerTipsEnabled": false,
+  "promptSuggestionEnabled": false,
+  "awaySummaryEnabled": false,
+  "tui": "fullscreen",
+  "theme": "dark",
+  "switchModelsOnFlag": true
+}

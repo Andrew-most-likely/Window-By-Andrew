@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell syntax
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $err = $null
+            [void][Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$err)
+            if ($err) { $bad++; Write-Host "$($_.FullName): $($err[0].Message)" }
+          }
+          if ($bad) { exit 1 }
+      - name: JSON and XML are valid
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem config -Recurse -Filter *.json | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json | Out-Null }
+          Get-ChildItem tasks -Filter *.xml | ForEach-Object { [xml](Get-Content $_.FullName -Raw) | Out-Null }
+      - name: Web page matches the files
+        run: .\tools\build-page.ps1 -Check
+      - name: Setup dry run
+        run: .\setup.ps1 -DryRun
+      - name: One-command installer dry run
+        if: github.event_name == 'push'
+        run: |
+          $env:PCSETUP_ARGS = '-DryRun'
+          $out = powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Content .\install.ps1 -Raw | Invoke-Expression" *>&1 | Out-String
+          Write-Host $out
+          if ($out -notmatch 'Dry run only') { exit 1 }

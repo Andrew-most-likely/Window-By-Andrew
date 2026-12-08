@@ -1,0 +1,22 @@
+name: Bug report
+description: Something failed or broke
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Windows version and edition
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Command and options used
+  - type: textarea
+    attributes:
+      label: Log lines
+      description: From %TEMP%\pc-setup.log or pc-user-setup.log. Remove names and anything private first.
+      render: text

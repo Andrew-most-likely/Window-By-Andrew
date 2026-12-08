@@ -1,0 +1,9 @@
+*.log
+*.key
+*.pem
+*.pfx
+*.asc
+*.ovpn
+*.kdbx
+.env
+.credentials.json
